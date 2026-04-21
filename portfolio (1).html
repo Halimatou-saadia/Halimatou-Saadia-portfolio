@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Halimatou Saâdia — IA · Web · Design · Leadership</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  /* ===== DESIGN SYSTEM ===== */
+  :root {
+    --bg: #070a0f;
+    --bg2: #0d1117;
+    --card: #111820;
+    --gold: #c9963a;
+    --gold2: #e8b84b;
+    --amber: #f0c060;
+    --text: #e8e2d6;
+    --muted: #7a7060;
+    --border: #1e2530;
+    --accent: #2a4a6b;
+    --green: #4ecdc4;
+    font-size: 16px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ===== CUSTOM CURSOR ===== */
+  .cursor {
+    width: 10px; height: 10px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed; pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, background 0.2s;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--gold);
+    border-radius: 50%;
+    position: fixed; pointer-events: none; z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.18s ease, width 0.2s, height 0.2s, opacity 0.2s;
+    opacity: 0.5;
+  }
+  a:hover ~ .cursor-ring, button:hover ~ .cursor-ring { width: 56px; height: 56px; opacity: 1; }
+
+  /* ===== NOISE OVERLAY ===== */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.35;
+  }
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; }
+
+  /* ===== NAVIGATION ===== */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    padding: 1.4rem 3rem;
+    display: flex; justify-content: space-between; align-items: center;
+    background: linear-gradient(180deg, rgba(7,10,15,0.97) 0%, transparent 100%);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(201,150,58,0.08);
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    color: var(--gold);
+    letter-spacing: 0.04em;
+    text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none;
+    font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase;
+    font-family: 'Space Mono', monospace;
+    transition: color 0.2s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 1px; background: var(--gold);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* ===== SECTIONS ===== */
+  section { position: relative; z-index: 1; }
+
+  /* ===== HERO ===== */
+  #hero {
+    min-height: 100vh;
+    display: grid; grid-template-columns: 1fr 1fr;
+    align-items: center; gap: 0;
+    padding: 0 0 0 8vw;
+    overflow: hidden;
+  }
+
+  .hero-left { padding-right: 4rem; }
+
+  .hero-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem; color: var(--gold);
+    letter-spacing: 0.2em; text-transform: uppercase;
+    margin-bottom: 2rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .hero-tag::before {
+    content: ''; display: block; width: 40px; height: 1px; background: var(--gold);
+  }
+
+  .hero-name {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 5vw, 4.2rem);
+    line-height: 1.05;
+    color: var(--text);
+    margin-bottom: 0.3rem;
+  }
+  .hero-name span { color: var(--gold); font-style: italic; }
+
+  .hero-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 2.5rem;
+    display: flex; align-items: center; gap: 0.7rem;
+  }
+  .dot { width: 5px; height: 5px; background: var(--gold); border-radius: 50%; display: inline-block; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.7)} }
+
+  .hero-tagline {
+    font-size: 1.15rem;
+    line-height: 1.75;
+    color: var(--text);
+    opacity: 0.85;
+    max-width: 480px;
+    margin-bottom: 3rem;
+    font-style: italic;
+    border-left: 2px solid var(--gold);
+    padding-left: 1.5rem;
+  }
+
+  .hero-cta-group { display: flex; gap: 1.2rem; align-items: center; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--gold);
+    color: var(--bg);
+    padding: 0.85rem 2.2rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    font-weight: 700;
+    border: none; cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+  }
+  .btn-primary:hover { background: var(--amber); transform: translateY(-2px); }
+  .btn-ghost {
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 0.85rem 2.2rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* Hero right — geometric art */
+  .hero-right {
+    height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .hero-art {
+    width: 420px; height: 420px;
+    position: relative;
+  }
+  .art-ring {
+    position: absolute; border-radius: 50%;
+    border: 1px solid;
+    animation: spin linear infinite;
+  }
+  .ring1 { inset: 0; border-color: rgba(201,150,58,0.25); animation-duration: 20s; }
+  .ring2 { inset: 30px; border-color: rgba(201,150,58,0.12); animation-duration: 32s; animation-direction: reverse; }
+  .ring3 { inset: 70px; border-color: rgba(201,150,58,0.08); animation-duration: 48s; }
+  @keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+
+  .art-hex {
+    position: absolute; inset: 60px;
+    background: var(--card);
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    border: 1px solid rgba(201,150,58,0.2);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .art-hex::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 40% 30%, rgba(201,150,58,0.12) 0%, transparent 65%);
+  }
+  .art-initials {
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem; font-weight: 900;
+    color: var(--gold);
+    opacity: 0.9;
+    z-index: 1;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .art-dot {
+    position: absolute; width: 8px; height: 8px;
+    background: var(--gold); border-radius: 50%;
+  }
+  .art-dot:nth-child(1) { top: 15px; left: 50%; transform: translateX(-50%); }
+  .art-dot:nth-child(2) { top: 50%; right: 15px; transform: translateY(-50%); }
+  .art-dot:nth-child(3) { bottom: 15px; left: 50%; transform: translateX(-50%); }
+  .art-dot:nth-child(4) { top: 50%; left: 15px; transform: translateY(-50%); }
+
+  .hero-scroll {
+    position: absolute; bottom: 2.5rem; left: 8vw;
+    display: flex; align-items: center; gap: 1rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem; color: var(--muted);
+    letter-spacing: 0.15em; text-transform: uppercase;
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+  .scroll-line { width: 40px; height: 1px; background: var(--muted); }
+
+  /* ===== SECTION SHARED ===== */
+  .section-inner {
+    max-width: 1100px; margin: 0 auto;
+    padding: 7rem 3rem;
+  }
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem; color: var(--gold);
+    letter-spacing: 0.22em; text-transform: uppercase;
+    margin-bottom: 1.2rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  h2.section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700; line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 1rem;
+  }
+  h2.section-title em { color: var(--gold); font-style: italic; }
+
+  /* ===== ABOUT ===== */
+  #about { background: var(--bg2); }
+  .about-grid {
+    display: grid; grid-template-columns: 1fr 1.4fr;
+    gap: 6rem; align-items: start;
+    margin-top: 4rem;
+  }
+  .about-left {}
+  .about-stats { margin-top: 3rem; display: flex; flex-direction: column; gap: 1.5rem; }
+  .stat-item {
+    border-left: 2px solid var(--gold);
+    padding-left: 1.5rem;
+  }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem; color: var(--gold);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.78rem; color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    margin-top: 0.2rem;
+  }
+  .about-right p {
+    font-size: 1rem; line-height: 1.9; color: var(--text); opacity: 0.85;
+    margin-bottom: 1.5rem;
+  }
+  .about-right p strong { color: var(--gold); font-weight: 500; }
+  .about-tags { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 2.5rem; }
+  .tag {
+    padding: 0.4rem 1rem;
+    border: 1px solid var(--border);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem; color: var(--muted);
+    letter-spacing: 0.1em; text-transform: uppercase;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .tag:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* ===== LEADERSHIP ===== */
+  #leadership {
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+  #leadership::before {
+    content: 'LEAD';
+    position: absolute; right: -2rem; top: 50%; transform: translateY(-50%);
+    font-family: 'Playfair Display', serif;
+    font-size: 18vw; font-weight: 900;
+    color: rgba(201,150,58,0.03);
+    pointer-events: none; line-height: 1;
+    white-space: nowrap;
+  }
+  .leadership-grid {
+    display: grid; grid-template-columns: 1.2fr 1fr;
+    gap: 5rem; align-items: start; margin-top: 4rem;
+  }
+  .leadership-text p {
+    font-size: 1rem; line-height: 1.9; opacity: 0.85; margin-bottom: 1.5rem;
+  }
+  .leadership-text p strong { color: var(--gold); }
+  .mission-list { margin-top: 2.5rem; display: flex; flex-direction: column; gap: 1rem; }
+  .mission-item {
+    display: flex; align-items: flex-start; gap: 1rem;
+    padding: 1.2rem 1.5rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--gold);
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .mission-item:hover { transform: translateX(6px); }
+  .mission-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 0.1rem; }
+  .mission-text { font-size: 0.9rem; line-height: 1.6; color: var(--text); opacity: 0.85; }
+  .mission-text strong { color: var(--gold); font-size: 0.82rem; display: block; margin-bottom: 0.2rem; font-family: 'Space Mono', monospace; text-transform: uppercase; letter-spacing: 0.08em; }
+
+  .tcc-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .tcc-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--amber), transparent);
+  }
+  .tcc-badge {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    background: rgba(201,150,58,0.1);
+    border: 1px solid rgba(201,150,58,0.3);
+    padding: 0.4rem 1rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem; color: var(--gold);
+    text-transform: uppercase; letter-spacing: 0.15em;
+    margin-bottom: 1.5rem;
+  }
+  .tcc-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem; font-weight: 700;
+    margin-bottom: 1rem; color: var(--text);
+  }
+  .tcc-card p { font-size: 0.9rem; line-height: 1.75; opacity: 0.8; margin-bottom: 1.5rem; }
+  .event-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; }
+  .chip {
+    background: rgba(201,150,58,0.08);
+    border: 1px solid rgba(201,150,58,0.2);
+    padding: 0.35rem 0.85rem;
+    font-size: 0.72rem; color: var(--amber);
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 0.06em;
+  }
+
+  /* ===== PROJECTS ===== */
+  #projects { background: var(--bg2); }
+  .projects-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem; margin-top: 4rem;
+  }
+  .project-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s, border-color 0.3s;
+    display: flex; flex-direction: column;
+  }
+  .project-card:hover { transform: translateY(-6px); border-color: rgba(201,150,58,0.4); }
+  .project-card::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.3s;
+  }
+  .project-card:hover::after { transform: scaleX(1); }
+  .project-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3.5rem; font-weight: 900;
+    color: rgba(201,150,58,0.08); line-height: 1;
+    position: absolute; top: 1rem; right: 1.5rem;
+    transition: color 0.3s;
+  }
+  .project-card:hover .project-num { color: rgba(201,150,58,0.15); }
+  .project-icon { font-size: 1.8rem; margin-bottom: 1.5rem; }
+  .project-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem; font-weight: 700;
+    margin-bottom: 0.8rem; color: var(--text);
+  }
+  .project-desc {
+    font-size: 0.88rem; line-height: 1.7; opacity: 0.75;
+    margin-bottom: 1.5rem; flex: 1;
+  }
+  .project-role {
+    font-size: 0.72rem; color: var(--gold);
+    font-family: 'Space Mono', monospace;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    margin-bottom: 1rem;
+  }
+  .tech-stack { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.5rem; }
+  .tech {
+    padding: 0.2rem 0.6rem;
+    background: rgba(201,150,58,0.07);
+    border: 1px solid rgba(201,150,58,0.18);
+    font-size: 0.65rem; color: var(--amber);
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 0.08em;
+  }
+  .project-link {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    color: var(--muted); text-decoration: none;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em;
+    transition: color 0.2s;
+    margin-top: auto;
+  }
+  .project-link:hover { color: var(--gold); }
+  .project-link svg { width: 12px; height: 12px; }
+
+  .project-featured {
+    border-color: rgba(201,150,58,0.25);
+    background: linear-gradient(135deg, var(--card) 0%, rgba(201,150,58,0.04) 100%);
+  }
+  .lang-bars { margin: 1rem 0 1.2rem; display: flex; flex-direction: column; gap: 0.5rem; }
+  .lang-bar-row { display: flex; align-items: center; gap: 0.6rem; }
+  .lang-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.62rem; color: var(--muted);
+    width: 52px; flex-shrink: 0;
+  }
+  .lang-bar-track {
+    flex: 1; height: 4px; background: var(--border); overflow: hidden; border-radius: 2px;
+  }
+  .lang-bar-fill { height: 100%; border-radius: 2px; min-width: 3px; }
+  .lang-pct {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem; color: var(--muted);
+    width: 34px; text-align: right; flex-shrink: 0;
+  }
+
+  /* ===== SKILLS ===== */
+  #skills { background: var(--bg); }
+  .skills-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem; margin-top: 4rem;
+  }
+  .skill-pillar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 2.5rem;
+    position: relative; overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .skill-pillar:hover { border-color: rgba(201,150,58,0.3); }
+  .skill-pillar-icon { font-size: 2rem; margin-bottom: 1.2rem; }
+  .skill-pillar h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem;
+    color: var(--text);
+  }
+  .skill-pillar p { font-size: 0.82rem; line-height: 1.7; color: var(--muted); margin-bottom: 1.5rem; }
+  .skill-items { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .skill-item {
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--border);
+    font-size: 0.7rem; color: var(--text); opacity: 0.7;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 0.06em;
+    transition: all 0.2s;
+  }
+  .skill-item:hover { border-color: var(--gold); color: var(--gold); opacity: 1; }
+  .skill-item.featured {
+    border-color: rgba(201,150,58,0.4);
+    color: var(--amber); opacity: 1;
+    background: rgba(201,150,58,0.06);
+  }
+  .skill-bar-wrap { margin-top: 1.2rem; }
+  .skill-bar-label {
+    display: flex; justify-content: space-between;
+    font-size: 0.7rem; color: var(--muted);
+    font-family: 'Space Mono', monospace; margin-bottom: 0.4rem;
+  }
+  .skill-bar {
+    height: 3px; background: var(--border); overflow: hidden;
+    margin-bottom: 0.8rem;
+  }
+  .skill-bar-fill {
+    height: 100%; background: linear-gradient(90deg, var(--gold), var(--amber));
+    border-radius: 2px;
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 1s ease 0.5s;
+  }
+  .skill-bar-fill.animated { transform: scaleX(1); }
+
+  /* ===== CONTACT ===== */
+  #contact {
+    background: var(--bg2);
+    position: relative; overflow: hidden;
+  }
+  #contact::before {
+    content: '';
+    position: absolute; bottom: -20%; right: -10%;
+    width: 500px; height: 500px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,150,58,0.04) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .contact-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 6rem; margin-top: 4rem;
+  }
+  .contact-intro p {
+    font-size: 1.05rem; line-height: 1.85; opacity: 0.8; margin-bottom: 2rem;
+  }
+  .contact-intro p strong { color: var(--gold); }
+  .contact-quote {
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--gold);
+    padding: 1.5rem;
+    font-style: italic; font-size: 0.95rem;
+    line-height: 1.7; opacity: 0.75;
+    margin-top: 2rem;
+  }
+  .contact-links { display: flex; flex-direction: column; gap: 1.2rem; }
+  .contact-link {
+    display: flex; align-items: center; gap: 1.5rem;
+    padding: 1.5rem 2rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    text-decoration: none; color: var(--text);
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .contact-link:hover { border-color: var(--gold); transform: translateX(6px); }
+  .contact-link-icon {
+    width: 42px; height: 42px;
+    background: rgba(201,150,58,0.1);
+    border: 1px solid rgba(201,150,58,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; flex-shrink: 0;
+  }
+  .contact-link-info {}
+  .contact-link-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem; color: var(--gold);
+    text-transform: uppercase; letter-spacing: 0.15em;
+    margin-bottom: 0.2rem;
+  }
+  .contact-link-value { font-size: 0.88rem; color: var(--text); opacity: 0.8; }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    padding: 2rem 3rem;
+    display: flex; justify-content: space-between; align-items: center;
+    position: relative; z-index: 1;
+  }
+  footer p {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem; color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+  footer span { color: var(--gold); }
+
+  /* ===== FADE IN ANIMATION ===== */
+  .fade-up {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 900px) {
+    nav { padding: 1.2rem 1.5rem; }
+    .nav-links { gap: 1.5rem; }
+    #hero { grid-template-columns: 1fr; padding: 7rem 1.5rem 4rem; }
+    .hero-right { display: none; }
+    .about-grid, .leadership-grid, .contact-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .projects-grid { grid-template-columns: 1fr; }
+    .skills-grid { grid-template-columns: 1fr; }
+    .section-inner { padding: 4rem 1.5rem; }
+    .hero-left { padding-right: 0; }
+  }
+  @media (max-width: 600px) {
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">HS — Saâdia</a>
+  <ul class="nav-links">
+    <li><a href="#about">À propos</a></li>
+    <li><a href="#leadership">Leadership</a></li>
+    <li><a href="#projects">Projets</a></li>
+    <li><a href="#skills">Compétences</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-left fade-up">
+    <div class="hero-tag">Portfolio 2025</div>
+    <h1 class="hero-name">
+      Halimatou<br><span>Saâdia</span>
+    </h1>
+    <div class="hero-title">
+      <span class="dot"></span>
+      Étudiante IA · Web · Mobile · Design
+    </div>
+    <p class="hero-tagline">
+      "Curieuse, polyvalente, leader — étudiante en IA qui aime coder, designer et inspirer les autres."
+    </p>
+    <div class="hero-cta-group">
+      <a href="#projects" class="btn-primary">Voir mes projets</a>
+      <a href="#contact" class="btn-ghost">Me contacter</a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="hero-art">
+      <div class="art-ring ring1">
+        <div class="art-dot"></div>
+        <div class="art-dot"></div>
+        <div class="art-dot"></div>
+        <div class="art-dot"></div>
+      </div>
+      <div class="art-ring ring2"></div>
+      <div class="art-ring ring3"></div>
+      <div class="art-hex">
+        <div class="art-initials">HS</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    Scroll pour découvrir
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-inner">
+    <div class="section-label">01 — À propos</div>
+    <h2 class="section-title">Passionnée de tech,<br><em>animée par l'humain.</em></h2>
+    <div class="about-grid">
+      <div class="about-left fade-up">
+        <div class="about-stats">
+          <div class="stat-item">
+            <div class="stat-num">2ème</div>
+            <div class="stat-label">Année en Intelligence Artificielle</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">4+</div>
+            <div class="stat-label">Projets techniques réalisés</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">1</div>
+            <div class="stat-label">Club tech dirigé — Tech Campus Club</div>
+          </div>
+        </div>
+        <div class="about-tags" style="margin-top:3rem">
+          <span class="tag">Esprit d'équipe</span>
+          <span class="tag">Curiosité intellectuelle</span>
+          <span class="tag">Leadership</span>
+          <span class="tag">Apprentissage continu</span>
+          <span class="tag">Initiative</span>
+        </div>
+      </div>
+      <div class="about-right fade-up">
+        <p>
+          Je m'appelle <strong>Halimatou Saâdia Mahamane Laouali Salissou</strong>, étudiante en 2ème année à l'Université Africaine de Développement, spécialisée en <strong>Intelligence Artificielle</strong>. Mon quotidien oscille entre lignes de code, wireframes Figma et brainstormings d'équipe — et j'adore ça.
+        </p>
+        <p>
+          Ce qui me définit le mieux ? Une <strong>curiosité insatiable</strong>. Je ne me contente pas des cours : j'explore, je teste, je construis. Du HTML de mes débuts aux modèles de machine learning d'aujourd'hui, chaque nouvel outil est une invitation à comprendre le monde autrement.
+        </p>
+        <p>
+          Je suis convaincue que la <strong>technologie n'a de sens que mise au service des gens</strong>. C'est pourquoi j'aime autant coder des interfaces intelligentes qu'organiser des événements qui rassemblent et inspirent. Je m'épanouis dans des équipes motivées, où les idées circulent librement et où chacun donne le meilleur de lui-même.
+        </p>
+        <p>
+          Passionnée d'interfaces qui pensent — et de communautés qui grandissent. <strong>Disponible pour des collaborations, stages et projets innovants.</strong>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LEADERSHIP -->
+<section id="leadership">
+  <div class="section-inner">
+    <div class="section-label">02 — Leadership & Vie associative</div>
+    <h2 class="section-title">La tech,<br><em>ça se vit ensemble.</em></h2>
+    <div class="leadership-grid">
+      <div class="leadership-text fade-up">
+        <p>
+          Être <strong>Lead du Tech Campus Club</strong>, c'est bien plus qu'un titre. C'est la conviction que les étudiants africains ont un rôle central à jouer dans la révolution technologique mondiale — et qu'une communauté soudée peut changer les trajectoires.
+        </p>
+        <p>
+          Mon rôle est celui d'un <strong>cerveau organisateur</strong> : je conçois la vision, je planifie les événements, je coordonne les équipes et je crée les conditions pour que chaque membre puisse briller. Je travaille dans l'ombre pour que la communauté rayonne en pleine lumière.
+        </p>
+
+        <div class="mission-list">
+          <div class="mission-item">
+            <div class="mission-icon">🎯</div>
+            <div class="mission-text">
+              <strong>Planification stratégique</strong>
+              Conception et organisation complète des événements tech — de l'idée initiale à la logistique, en passant par la communication.
+            </div>
+          </div>
+          <div class="mission-item">
+            <div class="mission-icon">🤝</div>
+            <div class="mission-text">
+              <strong>Coordination d'équipe</strong>
+              Animation et motivation des membres, répartition des rôles, suivi des responsabilités pour garantir l'exécution.
+            </div>
+          </div>
+          <div class="mission-item">
+            <div class="mission-icon">🌱</div>
+            <div class="mission-text">
+              <strong>Fédérer & inspirer</strong>
+              Créer un environnement inclusif où la curiosité technique est encouragée, valorisée et partagée.
+            </div>
+          </div>
+          <div class="mission-item">
+            <div class="mission-icon">📢</div>
+            <div class="mission-text">
+              <strong>Rayonnement de la communauté</strong>
+              Développement de la visibilité du club, communication digitale et engagement des nouvelles recrues.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fade-up">
+        <div class="tcc-card">
+          <div class="tcc-badge">
+            <span>●</span> Lead — 2024/2025
+          </div>
+          <h3>Tech Campus Club</h3>
+          <p>
+            Une communauté technologique qui rassemble des étudiants passionnés par la tech à travers des ateliers pratiques, des conférences inspirantes, des hackathons et des sessions de mentorat entre pairs.
+          </p>
+          <p>
+            Le Tech Campus Club, c'est l'espace où l'apprentissage informel rencontre l'ambition collective. Un endroit où les débutants deviennent autonomes, et où les passionnés deviennent des leaders.
+          </p>
+          <div class="event-chips">
+            <span class="chip">🔐 Cybersécurité</span>
+            <span class="chip">🧠 IA & Machine Learning</span>
+            <span class="chip">💻 Ateliers Dev</span>
+            <span class="chip">🏆 Hackathons</span>
+            <span class="chip">🎤 Conférences</span>
+            <span class="chip">🤝 Mentorat</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-inner">
+    <div class="section-label">03 — Projets</div>
+    <h2 class="section-title">Ce que je <em>construis.</em></h2>
+    <div class="projects-grid">
+
+      <div class="project-card fade-up">
+        <div class="project-num">01</div>
+        <div class="project-icon">👩‍💻</div>
+        <div class="project-role">Développeuse Fullstack</div>
+        <h3 class="project-title">Smart Woman</h3>
+        <p class="project-desc">
+          Projet web réalisé en 1ère année, pensé pour mettre la technologie au service des femmes. Une interface soignée, un premier terrain de jeu pour maîtriser les fondements du web.
+        </p>
+        <div class="tech-stack">
+          <span class="tech">HTML5</span>
+          <span class="tech">CSS3</span>
+        </div>
+        <a href="https://github.com/Halimatou-saadia/Smart_Women" class="project-link">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          Voir sur GitHub
+        </a>
+      </div>
+
+      <div class="project-card fade-up">
+        <div class="project-num">02</div>
+        <div class="project-icon">✨</div>
+        <div class="project-role">Développeuse · Designer</div>
+        <h3 class="project-title">Portfolio Interactif</h3>
+        <p class="project-desc">
+          Un portfolio dynamique conçu et développé en PHP. Plus qu'une vitrine technique, c'est un exercice de design et d'architecture backend — la rencontre entre forme et fonction.
+        </p>
+        <div class="tech-stack">
+          <span class="tech">PHP</span>
+          <span class="tech">HTML/CSS</span>
+          <span class="tech">JavaScript</span>
+        </div>
+        <a href="https://github.com/Halimatou-saadia/portfolio" class="project-link">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          Voir sur GitHub
+        </a>
+      </div>
+
+      <div class="project-card fade-up">
+        <div class="project-num">03</div>
+        <div class="project-icon">🧠</div>
+        <div class="project-role">Développeuse Mobile · Backend</div>
+        <h3 class="project-title">BrainWave</h3>
+        <p class="project-desc">
+          Plateforme éducative mobile conçue pour démocratiser l'accès à l'apprentissage. Interface intuitive, expérience utilisateur pensée pour tous. Mon projet le plus ambitieux à ce jour.
+        </p>
+        <div class="tech-stack">
+          <span class="tech">React Native</span>
+          <span class="tech">Node.js</span>
+          <span class="tech">Mobile</span>
+        </div>
+        <a href="https://github.com/Halimatou-saadia/BrainWave" class="project-link">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1。9２。０８ ２。１２。５１。５６。８２ １。２７。８２ ２。１５ ０ ３。０７－１。８７ ３。７５－３。６５ ３。９５。２９。２５。５４。７３。５４ １。４８ ０ １。０７－０。０１ １。９３－０。０１ ２。２ ０ 。２１。１５。４６。５５。３８Ａ８。０１３ ８。０１３ ０ ００１６ ８ｃ０－４。４２－３。５８－８－８－８ｚ"/></svg>
+          Voir sur GitHub
+        </a>
+      </div>
+
+      <div class="project-card fade-up project-featured">
+        <div class="project-num">04</div>
+        <div class="project-icon">🪪</div>
+        <div class="project-role">Développeuse · IA · Identité numérique</div>
+        <h3 class="project-title">MAMA HealthID</h3>
+        <p class="project-desc">
+          Solution d'identité numérique pensée pour l'Afrique — permettre à chaque utilisateur de créer, gérer et vérifier son identité digitale de façon sécurisée et accessible. Un projet à fort impact social, ancré dans les réalités du continent.
+        </p>
+        <div class="tech-stack">
+          <span class="tech">Python</span>
+          <span class="tech">Dart</span>
+          <span class="tech">JavaScript</span>
+          <span class="tech">C++</span>
+          <span class="tech">PowerShell</span>
+        </div>
+        <div class="lang-bars">
+          <div class="lang-bar-row">
+            <span class="lang-label">Python</span>
+            <div class="lang-bar-track"><div class="lang-bar-fill" style="width:99.2%;background:var(--gold)"></div></div>
+            <span class="lang-pct">99.2%</span>
+          </div>
+          <div class="lang-bar-row">
+            <span class="lang-label">Dart</span>
+            <div class="lang-bar-track"><div class="lang-bar-fill" style="width:0.2%;background:var(--green)"></div></div>
+            <span class="lang-pct">0.2%</span>
+          </div>
+        </div>
+        <a href="https://github.com/Marieaym/Mama-HealthID" class="project-link">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          Voir sur GitHub
+        </a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-inner">
+    <div class="section-label">04 — Compétences</div>
+    <h2 class="section-title">Mon arsenal,<br><em>en quatre piliers.</em></h2>
+    <div class="skills-grid">
+
+      <div class="skill-pillar fade-up">
+        <div class="skill-pillar-icon">🎨</div>
+        <h3>Design</h3>
+        <p>Concevoir des interfaces qui parlent aux utilisateurs autant qu'elles les servent — c'est l'art du design, et c'est ce que j'apprends à maîtriser.</p>
+        <div class="skill-items">
+          <span class="skill-item featured">Figma</span>
+          <span class="skill-item featured">Canva</span>
+          <span class="skill-item">UI/UX</span>
+          <span class="skill-item">Maquettage</span>
+          <span class="skill-item">Prototypage</span>
+        </div>
+        <div class="skill-bar-wrap">
+          <div class="skill-bar-label"><span>Figma</span><span>Intermédiaire</span></div>
+          <div class="skill-bar"><div class="skill-bar-fill" style="width:65%"></div></div>
+          <div class="skill-bar-label"><span>Canva</span><span>Avancé</span></div>
+          <div class="skill-bar"><div class="skill-bar-fill" style="width:80%"></div></div>
+        </div>
+      </div>
+
+      <div class="skill-pillar fade-up">
+        <div class="skill-pillar-icon">🌐</div>
+        <h3>Développement Web</h3>
+        <p>Du HTML/CSS des débuts au PHP dynamique — construire des expériences web, c'est l'art de donner vie à une idée dans un navigateur.</p>
+        <div class="skill-items">
+          <span class="skill-item featured">HTML5</span>
+          <span class="skill-item featured">CSS3</span>
+          <span class="skill-item featured">PHP</span>
+          <span class="skill-item">JavaScript</span>
+          <span class="skill-item">React.js</span>
+          <span class="skill-item">Node.js</span>
+        </div>
+        <div class="skill-bar-wrap">
+          <div class="skill-bar-label"><span>HTML/CSS</span><span>Avancé</span></div>
+          <div class="skill-bar"><div class="skill-bar-fill" style="width:80%"></div></div>
+          <div class="skill-bar-label"><span>JavaScript / PHP</span><span>Intermédiaire</span></div>
+          <div class="skill-bar"><div class="skill-bar-fill" style="width:60%"></div></div>
+        </div>
+      </div>
+
+      <div class="skill-pillar fade-up">
+        <div class="skill-pillar-icon">📱</div>
+        <h3>Développement Mobile</h3>
+        <p>BrainWave m'a initié au développement cross-platform. Construire pour mobile, c'est penser l'expérience autrement — et j'adore ce défi.</p>
+        <div class="skill-items">
+          <span class="skill-item featured">React Native</span>
+          <span class="skill-item">Node.js</span>
+          <span class="skill-item">API REST</span>
+          <span class="skill-item">Mobile UX</span>
+        </div>
+        <div class="skill-bar-wrap">
+          <div class="skill-bar-label"><span>React Native</span><span>En progression</span></div>
+          <div class="skill-bar"><div class="skill-bar-fill" style="width:50%"></div></div>
+        </div>
+      </div>
+
+      <div class="skill-pillar fade-up">
+        <div class="skill-pillar-icon">🤖</div>
+        <h3>IA & Leadership</h3>
+        <p>En immersion dans les fondements du Machine Learning — et déjà en train d'appliquer une intelligence de gestion au service d'une communauté entière.</p>
+        <div class="skill-items">
+          <span class="skill-item featured">Machine Learning</span>
+          <span class="skill-item featured">Python</span>
+          <span class="skill-item">NLP</span>
+          <span class="skill-item featured">Gestion de communauté</span>
+          <span class="skill-item featured">Organisation d'événements</span>
+          <span class="skill-item">Coordination d'équipe</span>
+        </div>
+        <div class="skill-bar-wrap">
+          <div class="skill-bar-label"><span>Machine Learning</span><span>En cours</span></div>
+          <div class="skill-bar"><div class="skill-bar-fill" style="width:40%"></div></div>
+          <div class="skill-bar-label"><span>Leadership</span><span>Confirmé</span></div>
+          <div class="skill-bar"><div class="skill-bar-fill" style="width:85%"></div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-inner">
+    <div class="section-label">05 — Contact</div>
+    <h2 class="section-title">Parlons de<br><em>votre prochain projet.</em></h2>
+    <div class="contact-grid">
+      <div class="contact-intro fade-up">
+        <p>
+          Je suis ouverte aux <strong>opportunités de stage</strong>, aux <strong>collaborations sur des projets innovants</strong> et à toute conversation autour de l'IA, du design ou du développement web/mobile.
+        </p>
+        <p>
+          Basée à Niamey, Niger — disponible pour des projets à distance comme sur site. Je travaille aussi bien en solo qu'en équipe, et j'apporte toujours avec moi cette double casquette : <strong>technicienne ET organisatrice</strong>.
+        </p>
+        <blockquote class="contact-quote">
+          "Je ne cherche pas seulement à faire partie d'une équipe. Je cherche à construire quelque chose qui compte — avec des gens qui croient, comme moi, que la technologie peut changer les trajectoires."
+        </blockquote>
+      </div>
+      <div class="contact-links fade-up">
+        <a href="mailto:halimatousaadiamahamanelaouali@gmail.com" class="contact-link">
+          <div class="contact-link-icon">✉️</div>
+          <div class="contact-link-info">
+            <div class="contact-link-label">Email</div>
+            <div class="contact-link-value">halimatousaadiamahamanelaouali@gmail.com</div>
+          </div>
+        </a>
+        <a href="tel:+22799189823" class="contact-link">
+          <div class="contact-link-icon">📱</div>
+          <div class="contact-link-info">
+            <div class="contact-link-label">Téléphone</div>
+            <div class="contact-link-value">+227 99 18 98 23</div>
+          </div>
+        </a>
+        <a href="https://www.linkedin.com/in/halimatou-sa%C3%A2dia-mahamane-laouali-salissou-149951271/" target="_blank" class="contact-link">
+          <div class="contact-link-icon">💼</div>
+          <div class="contact-link-info">
+            <div class="contact-link-label">LinkedIn</div>
+            <div class="contact-link-value">Halimatou Saâdia Mahamane Laouali Salissou</div>
+          </div>
+        </a>
+        <a href="https://github.com" target="_blank" class="contact-link">
+          <div class="contact-link-icon">🐙</div>
+          <div class="contact-link-info">
+            <div class="contact-link-label">GitHub</div>
+            <div class="contact-link-value">Voir mes repositories</div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2025 — <span>Halimatou Saâdia</span> · Niamey, Niger</p>
+  <p>Conçu & codé avec <span>♥</span> et beaucoup de curiosité</p>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  function animateCursor() {
+    cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+    rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(animateCursor);
+  }
+  animateCursor();
+
+  // Fade-up on scroll
+  const fadeEls = document.querySelectorAll('.fade-up');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12 });
+  fadeEls.forEach(el => observer.observe(el));
+
+  // Hero on load
+  document.querySelector('.hero-left').classList.add('visible');
+
+  // Skill bars on scroll
+  const barFills = document.querySelectorAll('.skill-bar-fill');
+  const barObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('animated'); });
+  }, { threshold: 0.5 });
+  barFills.forEach(b => barObserver.observe(b));
+</script>
+</body>
+</html>
